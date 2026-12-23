@@ -1,0 +1,17 @@
+{
+  "name": "중세 단련소 - Medieval Workout",
+  "short_name": "중세 단련소",
+  "description": "중세 판타지 픽셀 운동 기록장",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2a180a",
+  "theme_color": "#2a180a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
