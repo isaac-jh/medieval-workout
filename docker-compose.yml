@@ -6,6 +6,8 @@ services:
       POSTGRES_USER: workout
       POSTGRES_DB: workout
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    ports:
+      - "35432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
