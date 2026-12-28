@@ -1,0 +1,9 @@
+{
+  servers {
+    protocols h1 h2
+  }
+}
+
+medieval-workout.duckdns.org {
+  reverse_proxy frontend:80
+}
