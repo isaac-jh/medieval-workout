@@ -3,12 +3,12 @@ import { z } from 'zod';
 import { query } from '../db.ts';
 import { addDays, today, weekStart } from '../dates.ts';
 import { EXERCISES } from '../seed/exercises.ts';
-import { generateJson, GeminiError, PLAN_MODEL } from './gemini.ts';
+import { generatePlanJson, GeminiError } from './gemini.ts';
 import { macroKcal, type Macros } from './nutrition.ts';
 import { bodyProfile, listInbody } from './profile.ts';
 
 export type PlanKind = 'routine' | 'nutrition';
-/** About an hour in total: the model can be overloaded for long stretches, and nobody is waiting on screen. */
+/** About an hour in total, each try going through every plan model: they can be overloaded for long stretches, and nobody is waiting on screen. */
 const RETRY_DELAYS_S = [5, 15, 45, 120, 300, 900, 1800];
 
 const obj = (properties: Record<string, object>) => ({ type: 'OBJECT', properties, required: Object.keys(properties) });
@@ -44,7 +44,7 @@ async function makeNutrition(uid: number) {
   if (!latest || !targets) throw new GeminiError('no InBody data', false);
   const history = await listInbody(uid, 8);
   const line = (m: Macros) => `${m.kcal}kcal (단백질 ${m.protein}g, 탄수화물 ${m.carbs}g, 지방 ${m.fat}g)`;
-  const reply = NutritionReply.parse(await generateJson(PLAN_MODEL, `당신은 스포츠 영양사입니다. 아래 데이터로 벌크업(bulk)과 컷팅(cut) 각각의 하루 탄단지 목표와 하루 식단 예시를 만드세요.
+  const reply = NutritionReply.parse(await generatePlanJson(`당신은 스포츠 영양사입니다. 아래 데이터로 벌크업(bulk)과 컷팅(cut) 각각의 하루 탄단지 목표와 하루 식단 예시를 만드세요.
 
 [인바디 기록, 최신순]
 ${history.map((r) => `${r.measuredAt.slice(0, 10)} 체중 ${r.weight}kg, 골격근 ${r.skeletalMuscle}kg, 체지방 ${r.bodyFatMass}kg (${r.bodyFatPct}%), 기초대사량 ${r.bmr}kcal`).join('\n')}
@@ -61,7 +61,7 @@ ${history.map((r) => `${r.measuredAt.slice(0, 10)} 체중 ${r.weight}kg, 골격�
 - 식단은 한국에서 쉽게 구하는 음식으로 아침, 점심, 저녁, 간식을 구성하고 각 항목에 음식과 분량(g 또는 인분)을 함께 적으세요.
 - 끼니별 탄단지의 합이 하루 목표와 거의 같아야 합니다.
 - tips는 이 사람의 수치에 근거한 짧은 조언 2~3개, 한국어 존댓말로 쓰세요. 의학적 진단은 하지 마세요.`,
-    obj({ bulk: modeSchema, cut: modeSchema }), { timeoutMs: 180_000 }));
+    obj({ bulk: modeSchema, cut: modeSchema })));
 
   // The model may drift: if its total is off by more than 10%, keep the calculated macros instead.
   const settle = (plan: z.infer<typeof ModePlan>, base: Macros) => {
@@ -105,7 +105,7 @@ async function makeRoutine(uid: number) {
      WHERE uid = $1 AND performed_on >= $2 ORDER BY performed_on DESC, id LIMIT 250`, [uid, addDays(start, -28)]);
   const byId = new Map(EXERCISES.map((e) => [e.id, e]));
 
-  const reply = RoutineReply.parse(await generateJson(PLAN_MODEL, `당신은 근비대 전문 트레이너입니다. ${start}부터 ${end}까지 7일간의 운동 날짜와 루틴을 짜세요.
+  const reply = RoutineReply.parse(await generatePlanJson(`당신은 근비대 전문 트레이너입니다. ${start}부터 ${end}까지 7일간의 운동 날짜와 루틴을 짜세요.
 
 [목표] ${mode === 'bulk' ? '벌크업 (근육 증가, 지방 최소화)' : '컷팅 (근손실 없이 체지방 감량)'}
 [인바디 최신] ${latest.measuredAt.slice(0, 10)} 체중 ${latest.weight}kg, 골격근 ${latest.skeletalMuscle}kg, 체지방률 ${latest.bodyFatPct}%
@@ -132,7 +132,7 @@ ${EXERCISES.map((e) => `${e.id} = ${e.name} (${e.subcategory ?? '유산소'}, ${
         date: STR, title: STR,
         exercises: arr(obj({ exerciseId: STR, sets: INT, reps: STR, weight: NUM, note: STR })),
       })),
-    }), { timeoutMs: 180_000 }));
+    })));
 
   const days = reply.days
     .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.date) && d.date >= start && d.date <= end)

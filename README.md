@@ -41,8 +41,10 @@ cd backend && npm run typecheck && npm test
 
 | 용도 | 모델 | 제한 |
 |---|---|---|
-| 주간 루틴, 식단 | `gemini-4-hydrogen` (`GEMINI_PLAN_MODEL`) | 종류별로 유저당 주 1회 (월요일 초기화, 실패는 제외) |
+| 주간 루틴, 식단 | `gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.6-flash` (`GEMINI_PLAN_MODEL`, 쉼표로 구분) | 종류별로 유저당 주 1회 (월요일 초기화, 실패는 제외) |
 | 닉네임 추천 | `gemini-3.5-flash-lite` (`GEMINI_NICKNAME_MODEL`) | IP당 분당 10회 |
+
+루틴과 식단은 앞 모델이 3분 안에 답하지 않거나 사용 한도(429)나 서버 오류(5xx)로 막히면 바로 다음 모델로 넘어갑니다. 모두 막히면 약 1시간 동안 다시 시도합니다.
 
 신체 수치, 활동량, 운동 기록만 보내고 닉네임, 아이디, UID는 보내지 않습니다. API 키는 백엔드에서만 씁니다.
 
