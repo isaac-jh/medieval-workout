@@ -15,7 +15,7 @@ cp .env.example .env   # GEMINI_API_KEY와 POSTGRES_PASSWORD를 채우세요
 docker compose up -d --build
 ```
 
-http://localhost:8080 에서 열립니다. 마이그레이션과 운동 데이터(139종)는 서버가 시작할 때 자동으로 들어갑니다.
+http://localhost:8080 에서 열립니다. 마이그레이션과 운동 데이터(141종)는 서버가 시작할 때 자동으로 들어갑니다.
 
 휴대폰에 앱으로 설치하려면 HTTPS가 필요합니다. 앞단에 HTTPS 프록시를 두고 `X-Forwarded-Proto`를 넘겨주세요.
 

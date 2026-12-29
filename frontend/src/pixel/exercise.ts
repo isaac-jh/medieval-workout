@@ -15,7 +15,7 @@ const LEG = 10.3;
 type P = [number, number];
 /** hip, neck, hand, foot, and optionally the far hand and far foot. */
 type Pose = [hip: P, neck: P, hand: P, foot: P, hand2?: P | undefined, foot2?: P | undefined];
-type Prop = (g: Grid) => void;
+type Prop = (g: Grid, pose: Pose) => void;
 interface Anim {
   a: Pose;
   b: Pose;
@@ -47,6 +47,18 @@ const stool: Prop[] = [box(21, 40, 13, 2, C.pad), box(26, 42, 3, 9, C.wood)];
 const tower = (x: number): Prop[] => [box(x, -4, 3, 55, C.woodD), box(x - 8, -4, 11, 2, C.wood)];
 const highBar: Prop[] = [box(28, 4, 8, 2, C.iron), box(50, -4, 3, 55, C.wood), box(28, 0, 25, 2, C.woodD), box(31, 1, 2, 4, C.woodD)];
 const treadmill: Prop[] = [box(8, 51, 44, 2, C.plate), box(6, 53, 48, 1, C.wood), bar(50, 51, 54, 24, C.wood), box(48, 22, 9, 3, C.woodD)];
+/** Plate-loaded lever: turns about `pivot` with the hands; the plates on its short end rise as the handle comes down. */
+const lever = (pivot: P, tail: number, bend: number): Prop => (g, [, , hand]) => {
+  const [px, py] = [pivot[0], pivot[1] + DY];
+  const tip: P = [hand[0], hand[1] + DY - 5];
+  const angle = Math.atan2(py - tip[1], px - tip[0]) + bend;
+  const end: P = [px + Math.cos(angle) * tail, py + Math.sin(angle) * tail];
+  g.line(px, py, tip[0], tip[1], C.shirt, 3);
+  g.line(tip[0], tip[1], hand[0], hand[1] + DY, C.ironD, 2);
+  g.line(px, py, end[0], end[1], C.shirt, 3);
+  g.disc(end[0], end[1], 5, C.plate); g.disc(end[0], end[1], 3, C.plateD); g.disc(end[0], end[1], 1, C.iron);
+  g.disc(px, py, 2, C.iron);
+};
 
 const stand = (hand: P, dx = 0, dy = 0): Pose => [[30 + dx, 30 + dy], [30 + dx, 15 + dy], hand, [30, FLOOR]];
 const lie = (hand: P): Pose => [[38, 36], [23, 36], hand, [50, FLOOR]];
@@ -81,6 +93,13 @@ const ANIMS: Record<string, Anim> = {
   dips: { a: [[30, 28], [31, 13], [33, 27], [22, 43]], b: [[28, 36], [33, 22], [33, 27], [18, 48]], load: 'none', props: [box(30, 27, 18, 2, C.iron), box(45, 29, 2, 22, C.wood)] },
   pullup: { a: [[30, 34], [30, 19], [31, 6], [26, 52]], b: [[28, 26], [29, 11], [31, 6], [23, 44]], load: 'none', props: highBar },
   pulldown: { a: sit([32, 10]), b: sit([33, 22]), anchor: [34, -3], props: [...stool, ...tower(42)] },
+  // Front: the frame and pivot are behind the lifter. Rear: the lifter faces them.
+  widePulldown: { a: [[33, 38], [32, 23], [37, 10], [46, FLOOR]], b: [[33, 38], [32, 23], [38, 21], [46, FLOOR]],
+    props: [bar(17, 12, 11, 50, C.wood), bar(17, 12, 24, 50, C.wood), box(9, 50, 45, 1, C.woodD), box(27, 40, 13, 2, C.pad), box(32, 42, 3, 9, C.wood), box(52, 32, 2, 19, C.wood), box(44, 32, 9, 2, C.wood), lever([17, 12], 9, -0.6)],
+    over: (g) => { g.disc(43, 34 + DY, 3, C.ink); g.disc(43, 34 + DY, 2, C.pad); } },
+  widePulldownRear: { a: [[19, 38], [17, 23.3], [23, 10.7], [32, FLOOR]], b: [[19, 38], [16, 23.6], [24, 22], [32, FLOOR]],
+    props: [box(42, 14, 3, 37, C.wood), bar(44, 26, 53, 50, C.wood), box(12, 50, 45, 1, C.woodD), box(13, 40, 13, 2, C.pad), box(18, 42, 3, 9, C.wood), box(30, 32, 13, 2, C.wood), lever([43, 14], 13, 0.6)],
+    over: (g) => { g.disc(29, 34 + DY, 3, C.ink); g.disc(29, 34 + DY, 2, C.pad); } },
   armPulldown: { a: [[26, 31], [30, 16], [42, 10], [26, FLOOR]], b: [[26, 31], [30, 16], [33, 30], [26, FLOOR]], anchor: [48, -2], props: tower(54) },
   bentRow: { a: bent([36, 40]), b: bent([30, 32]) },
   supportedRow: { a: [[24, 36], [36, 27], [39, 40], [20, FLOOR]], b: [[24, 36], [36, 27], [32, 34], [20, FLOOR]], props: [bar(26, 41, 40, 30, C.pad, 3), bar(33, 37, 36, 50, C.wood)] },
@@ -180,7 +199,7 @@ export function drawExercise(key: string, equipment: Equipment, time: number): G
     pose = [m(0), m(1), m(2), m(3), o(4), o(5)];
   }
 
-  for (const prop of anim.props ?? []) prop(g);
+  for (const prop of anim.props ?? []) prop(g, pose);
   if (key === 'overheadExtension' && equipment === 'cable') g.rect(6, 2, 3, 55, C.woodD);
   g.outline(C.ink);
   g.rect(0, FLOOR + DY + 3, EX_W, 1, '#6d4826');

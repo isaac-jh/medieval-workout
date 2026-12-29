@@ -46,6 +46,8 @@ const STRENGTH: Record<Subcategory, Row[]> = {
     ['chin-up', '친업', 'bodyweight', 'pullup'],
     ['assisted-pull-up', '어시스트 풀업', 'assisted', 'pullup'],
     ['lat-pulldown', '랫풀다운', 'cable', 'pulldown'],
+    ['wide-pulldown', '와이드 풀다운 머신', 'machine', 'widePulldown'],
+    ['wide-pulldown-rear', '와이드 풀다운 리어 머신', 'machine', 'widePulldownRear'],
     ['close-grip-pulldown', '클로즈그립 랫풀다운', 'cable', 'pulldown'],
     ['high-row-machine', '하이로우 머신', 'machine', 'pulldown'],
     ['straight-arm-pulldown', '스트레이트 암 풀다운', 'cable', 'armPulldown'],
