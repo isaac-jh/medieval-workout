@@ -7,7 +7,7 @@ export interface Series { id: string; name: string; color: string; points: { dat
 export const PALETTE = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'];
 
 const W = 360;
-const PAD = { l: 44, r: 22, t: 12, b: 24 };
+const PAD = { l: 44, r: 22, t: 12, b: 30 };
 
 function ticks(lo: number, hi: number): number[] {
   const raw = (hi - lo) / 3 || 1;
